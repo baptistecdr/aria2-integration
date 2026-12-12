@@ -1,7 +1,7 @@
-import { browser } from "@/platform/browser";
+import { browser, type NotificationOptions } from "@/platform/browser";
 
 export async function showNotification(message: string) {
-  const options: chrome.notifications.NotificationCreateOptions = {
+  const options: NotificationOptions = {
     type: "basic",
     title: "Aria2",
     iconUrl: "../icons/icon-browser-80.png",

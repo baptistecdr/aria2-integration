@@ -1,16 +1,17 @@
 import type { DownloadCapturer } from "@/background/download-capture";
 import type { DownloadInterceptor } from "@/background/download-interceptors";
+import type { DownloadDelta, DownloadItem } from "@/platform/browser";
 
 // Chromium only knows the filename once onChanged reports it, which can happen before anything awaited in onCreated
 // resolves: downloads are tracked right away and captured when their filename is known.
 export function createChromiumDownloadInterceptor(capture: DownloadCapturer): DownloadInterceptor {
-  const pendingDownloads = new Map<number, chrome.downloads.DownloadItem>();
+  const pendingDownloads = new Map<number, DownloadItem>();
 
-  const onCreated = (item: chrome.downloads.DownloadItem) => {
+  const onCreated = (item: DownloadItem) => {
     pendingDownloads.set(item.id, item);
   };
 
-  const onChanged = async (delta: chrome.downloads.DownloadDelta) => {
+  const onChanged = async (delta: DownloadDelta) => {
     const item = pendingDownloads.get(delta.id);
     if (item === undefined) {
       // onChanged fires for every download, including the ones created before the background script started.

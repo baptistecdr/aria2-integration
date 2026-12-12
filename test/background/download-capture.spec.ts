@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Connections } from "@/background/connections";
 import { type BrowserDownload, createDownloadCapturer } from "@/background/download-capture";
 import { Server } from "@/domain/server";
+import type { Tab } from "@/platform/browser";
 import { showNotification } from "@/platform/notifications";
 import { findCurrentTab } from "@/platform/tabs";
 import type { Aria2Client } from "@/services/aria2-client";
@@ -42,7 +43,7 @@ describe("Download capture", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(captureUrl).mockResolvedValue(undefined);
-    vi.mocked(findCurrentTab).mockResolvedValue({ url: "https://example.com/page", incognito: false, cookieStoreId: "store-1" } as chrome.tabs.Tab);
+    vi.mocked(findCurrentTab).mockResolvedValue({ url: "https://example.com/page", incognito: false, cookieStoreId: "store-1" } as Tab);
     browser.downloads.cancel = vi.fn().mockResolvedValue(undefined);
     browser.downloads.removeFile = vi.fn().mockResolvedValue(undefined);
     browser.downloads.erase = vi.fn().mockResolvedValue([]);
@@ -83,7 +84,7 @@ describe("Download capture", () => {
   });
 
   it("should tell aria2 when the download comes from a private window", async () => {
-    vi.mocked(findCurrentTab).mockResolvedValue({ url: "https://example.com/page", incognito: true } as chrome.tabs.Tab);
+    vi.mocked(findCurrentTab).mockResolvedValue({ url: "https://example.com/page", incognito: true } as Tab);
 
     await createDownloadCapturer({ store: fakeOptionsStore(captureOptions), connections })(download());
 

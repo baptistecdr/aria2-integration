@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createChromiumDownloadInterceptor } from "@/background/download-interceptors/chromium";
-import { browser } from "@/platform/browser";
+import { browser, type DownloadDelta, type DownloadItem } from "@/platform/browser";
 
 describe("Chromium download interceptor", () => {
   const capture = vi.fn();
-  let onCreated: (item: chrome.downloads.DownloadItem) => void;
-  let onChanged: (delta: chrome.downloads.DownloadDelta) => Promise<void>;
+  let onCreated: (item: DownloadItem) => void;
+  let onChanged: (delta: DownloadDelta) => Promise<void>;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -21,7 +21,7 @@ describe("Chromium download interceptor", () => {
     filename: "",
     totalBytes: 1024,
     referrer: "https://example.com/",
-  } as chrome.downloads.DownloadItem;
+  } as DownloadItem;
 
   it("should wait for the filename before capturing the download, with the URL after redirects", async () => {
     onCreated({ ...item, finalUrl: "https://cdn.example.com/file.bin" });
@@ -56,7 +56,7 @@ describe("Chromium download interceptor", () => {
   });
 
   it("should ignore changes of downloads it did not see created", async () => {
-    await expect(onChanged({ id: 123456 } as chrome.downloads.DownloadDelta)).resolves.toBeUndefined();
+    await expect(onChanged({ id: 123456 } as DownloadDelta)).resolves.toBeUndefined();
 
     expect(capture).not.toHaveBeenCalled();
   });

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { browser } from "@/platform/browser";
+import { browser, type Cookie } from "@/platform/browser";
 import { isFirefox } from "@/platform/browser-info";
 import { formatCookies, getCookies } from "@/platform/cookies";
 import { mockedAsync } from "../mocked-async";
@@ -10,7 +10,7 @@ vi.mock("@/platform/browser-info", () => ({
 }));
 
 describe("Cookies", () => {
-  function createCookie(name: string, value: string): chrome.cookies.Cookie {
+  function createCookie(name: string, value: string): Cookie {
     return {
       domain: "domain",
       hostOnly: false,

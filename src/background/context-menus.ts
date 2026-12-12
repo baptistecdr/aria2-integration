@@ -1,6 +1,6 @@
 import type { BackgroundContext } from "@/background/context";
 import type { ExtensionOptions } from "@/domain/extension-options";
-import { browser } from "@/platform/browser";
+import { browser, type ContextMenuClickData, type ContextMenuContexts, type Tab } from "@/platform/browser";
 import { getCookies } from "@/platform/cookies";
 import i18n from "@/platform/i18n";
 import { captureUrl } from "@/services/capture";
@@ -8,7 +8,7 @@ import { runWithNotification } from "@/services/notify";
 import type { OptionsStore } from "@/services/options-store";
 
 export const CONTEXT_MENUS_PARENT_ID = "aria2-integration";
-const CONTEXTS: chrome.contextMenus.CreateProperties["contexts"] = ["link", "selection"];
+const CONTEXTS: ContextMenuContexts = ["link", "selection"];
 
 // One "Download with aria2" entry per server, grouped under a parent entry when there are several servers.
 export async function createContextMenus(extensionOptions: ExtensionOptions) {
@@ -38,7 +38,7 @@ export function keepContextMenusInSync(store: OptionsStore) {
   });
 }
 
-export function getSelectedUrls(onClickData: chrome.contextMenus.OnClickData): string[] {
+export function getSelectedUrls(onClickData: ContextMenuClickData): string[] {
   if (onClickData.linkUrl) {
     return [onClickData.linkUrl];
   }
@@ -49,7 +49,7 @@ export function getSelectedUrls(onClickData: chrome.contextMenus.OnClickData): s
 }
 
 export function createContextMenuClickHandler({ store, connections }: BackgroundContext) {
-  return async (info: chrome.contextMenus.OnClickData, tab?: chrome.tabs.Tab) => {
+  return async (info: ContextMenuClickData, tab?: Tab) => {
     const options = await store.ready();
     const serverId = String(info.menuItemId);
     const server = options.servers[serverId];

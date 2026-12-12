@@ -3,7 +3,7 @@ import { ALARM_NAME, createBadgeUpdater, scheduleBadgeUpdates } from "@/backgrou
 import type { Connections } from "@/background/connections";
 import { Server } from "@/domain/server";
 import { ServerIncognitoModeOptions } from "@/domain/server-incognito-mode-options";
-import { browser } from "@/platform/browser";
+import { type Alarm, browser, type Tab } from "@/platform/browser";
 import { findCurrentTab } from "@/platform/tabs";
 import { type Aria2Client, createAria2Client } from "@/services/aria2-client";
 import { fakeOptionsStore } from "../helpers/fake-options-store";
@@ -27,7 +27,7 @@ function connectionsOf(...entries: [Server, Aria2Client][]): Connections {
 }
 
 describe("Badge", () => {
-  const alarm = { name: ALARM_NAME } as chrome.alarms.Alarm;
+  const alarm = { name: ALARM_NAME } as Alarm;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -48,7 +48,7 @@ describe("Badge", () => {
   });
 
   it("does nothing if alarm name does not match", async () => {
-    await createBadgeUpdater({ store: fakeOptionsStore(), connections: connectionsOf() })({ name: "other-alarm" } as chrome.alarms.Alarm);
+    await createBadgeUpdater({ store: fakeOptionsStore(), connections: connectionsOf() })({ name: "other-alarm" } as Alarm);
 
     expect(browser.action.setBadgeText).not.toHaveBeenCalled();
     expect(browser.action.setBadgeBackgroundColor).not.toHaveBeenCalled();
@@ -78,7 +78,7 @@ describe("Badge", () => {
     { description: "does not purge finished downloads outside incognito mode", incognito: false, purge: true, expected: false },
     { description: "does not purge finished downloads when the server does not ask for it", incognito: true, purge: false, expected: false },
   ])("$description", async ({ incognito, purge, expected }) => {
-    vi.mocked(findCurrentTab).mockResolvedValue({ incognito } as chrome.tabs.Tab);
+    vi.mocked(findCurrentTab).mockResolvedValue({ incognito } as Tab);
     const server = Server.create({ incognitoModeOptions: ServerIncognitoModeOptions.create({ automaticallyPurgeDownloads: purge }) });
     const aria2 = fakeAria2(async (method: string) => (method === "getGlobalStat" ? globalStat(0, 1) : "OK"));
 

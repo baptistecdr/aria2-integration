@@ -1,8 +1,8 @@
-import { browser } from "@/platform/browser";
+import { browser, type Tab } from "@/platform/browser";
 
-export type Tab = chrome.tabs.Tab;
+export type { Tab };
 
-export async function findCurrentTab(): Promise<chrome.tabs.Tab | undefined> {
+export async function findCurrentTab(): Promise<Tab | undefined> {
   const tabs = await browser.tabs.query({
     currentWindow: true,
     active: true,

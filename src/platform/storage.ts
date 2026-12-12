@@ -1,6 +1,6 @@
-import { browser } from "@/platform/browser";
+import { browser, type StorageChange } from "@/platform/browser";
 
-export type StorageChanges = Record<string, chrome.storage.StorageChange>;
+export type StorageChanges = Record<string, StorageChange>;
 
 export async function readSyncStorage(): Promise<Record<string, unknown>> {
   return browser.storage.sync.get(null);

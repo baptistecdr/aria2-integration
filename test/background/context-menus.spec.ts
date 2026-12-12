@@ -9,7 +9,7 @@ import {
 } from "@/background/context-menus";
 import { ExtensionOptions } from "@/domain/extension-options";
 import { Server } from "@/domain/server";
-import { browser } from "@/platform/browser";
+import { browser, type ContextMenuClickData, type Tab } from "@/platform/browser";
 import { getCookies } from "@/platform/cookies";
 import { showNotification } from "@/platform/notifications";
 import type { Aria2Client } from "@/services/aria2-client";
@@ -93,7 +93,7 @@ describe("Context Menus", () => {
 
 describe("Selected URLs", () => {
   it("should return the link URL if filled", () => {
-    const onClickData: chrome.contextMenus.OnClickData = {
+    const onClickData: ContextMenuClickData = {
       editable: false,
       menuItemId: 0,
       linkUrl: "linkUrl",
@@ -105,7 +105,7 @@ describe("Selected URLs", () => {
     expect(selectedUrls).toEqual(["linkUrl"]);
   });
   it("should parse the selection text if link URL is not provided", () => {
-    const onClickData: chrome.contextMenus.OnClickData = {
+    const onClickData: ContextMenuClickData = {
       editable: false,
       menuItemId: 0,
       selectionText: "selectionText1\n\nselectionText2 selectionText3",
@@ -117,7 +117,7 @@ describe("Selected URLs", () => {
   });
 
   it("should return empty array if link URL and selection text is not provided", () => {
-    const onClickData: chrome.contextMenus.OnClickData = {
+    const onClickData: ContextMenuClickData = {
       editable: false,
       menuItemId: 0,
     };
@@ -150,8 +150,8 @@ describe("Context menu click", () => {
   const server = Server.create({ uuid: "server1", name: "aria2" });
   const aria2 = { call: vi.fn(), multicall: vi.fn() } as unknown as Aria2Client;
   const connections: Connections = { get: (id) => (id === "server1" ? aria2 : undefined), all: () => [[server, aria2]] };
-  const tab = { url: "https://example.com/page", incognito: true, cookieStoreId: "store-1" } as chrome.tabs.Tab;
-  const click = (info: Partial<chrome.contextMenus.OnClickData>) => ({ editable: false, menuItemId: "server1", ...info }) as chrome.contextMenus.OnClickData;
+  const tab = { url: "https://example.com/page", incognito: true, cookieStoreId: "store-1" } as Tab;
+  const click = (info: Partial<ContextMenuClickData>) => ({ editable: false, menuItemId: "server1", ...info }) as ContextMenuClickData;
 
   beforeEach(() => {
     vi.clearAllMocks();
