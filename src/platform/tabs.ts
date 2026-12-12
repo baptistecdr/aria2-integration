@@ -1,8 +1,8 @@
-import browser, { type Tabs } from "webextension-polyfill";
+import { browser, type Tab } from "@/platform/browser";
 
-export type Tab = Tabs.Tab;
+export type { Tab };
 
-export async function findCurrentTab(): Promise<Tabs.Tab | undefined> {
+export async function findCurrentTab(): Promise<Tab | undefined> {
   const tabs = await browser.tabs.query({
     currentWindow: true,
     active: true,

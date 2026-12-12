@@ -1,12 +1,13 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import browser from "webextension-polyfill";
 import { ExtensionOptions } from "@/domain/extension-options";
 import Theme from "@/domain/theme";
+import { browser } from "@/platform/browser";
 import { createOptionsStore, type OptionsStore } from "@/services/options-store";
 import { ExtensionOptionsProvider, useExtensionOptions } from "@/shared/ui/extension-options-provider";
 import { applyTheme } from "@/shared/ui/theme";
+import { mockedAsync } from "../../mocked-async";
 
 vi.mock("@/shared/ui/theme", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/shared/ui/theme")>();
@@ -83,7 +84,7 @@ describe("extension-options-provider", () => {
 
   describe("ExtensionOptionsProvider", () => {
     it("should render children", async () => {
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({});
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({});
 
       render(
         <ExtensionOptionsProvider store={newStore()}>
@@ -96,7 +97,7 @@ describe("extension-options-provider", () => {
 
     it("should load extension options from storage on mount", async () => {
       const storedOptions = ExtensionOptions.create({ captureServer: "https://my-server.com", captureDownloads: true });
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({
         options: ExtensionOptions.serialize(storedOptions),
       });
 
@@ -113,7 +114,7 @@ describe("extension-options-provider", () => {
     });
 
     it("should use default ExtensionOptions when storage is empty", async () => {
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({});
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({});
 
       render(
         <ExtensionOptionsProvider store={newStore()}>
@@ -129,7 +130,7 @@ describe("extension-options-provider", () => {
     });
 
     it("should call applyTheme with default theme on initial render", async () => {
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({});
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({});
 
       render(
         <ExtensionOptionsProvider store={newStore()}>
@@ -143,7 +144,7 @@ describe("extension-options-provider", () => {
     });
 
     it("should call applyTheme when theme changes", async () => {
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({});
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({});
 
       const user = userEvent.setup();
 
@@ -162,7 +163,7 @@ describe("extension-options-provider", () => {
 
     it("should apply the stored theme from storage", async () => {
       const storedOptions = ExtensionOptions.create({ theme: Theme.Light });
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({
         options: ExtensionOptions.serialize(storedOptions),
       });
 
@@ -179,7 +180,7 @@ describe("extension-options-provider", () => {
     });
 
     it("should provide updateExtensionOptions that saves the options and updates the context value", async () => {
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({});
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({});
 
       const user = userEvent.setup();
 
@@ -202,7 +203,7 @@ describe("extension-options-provider", () => {
     });
 
     it("should update the context value when the options are changed elsewhere", async () => {
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({});
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({});
 
       render(
         <ExtensionOptionsProvider store={newStore()}>
@@ -213,7 +214,7 @@ describe("extension-options-provider", () => {
 
       // E.g. capture downloads toggled with the keyboard shortcut while the page is open.
       const changedOptions = ExtensionOptions.serialize(ExtensionOptions.create({ captureDownloads: true }));
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({ options: changedOptions });
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({ options: changedOptions });
       const onChanged = vi.mocked(browser.storage.onChanged.addListener).mock.calls.at(-1)?.[0] as (changes: object, areaName: string) => void;
       onChanged({ options: { newValue: changedOptions } }, "sync");
 
@@ -222,7 +223,7 @@ describe("extension-options-provider", () => {
 
     it("should share the same context value across multiple consumers", async () => {
       const storedOptions = ExtensionOptions.create({ captureServer: "shared-server", captureDownloads: true });
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({
         options: ExtensionOptions.serialize(storedOptions),
       });
 

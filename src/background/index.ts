@@ -1,5 +1,5 @@
 // Composition root of the background script: creates the services and registers every listener.
-import browser from "webextension-polyfill";
+
 import { createBadgeUpdater, scheduleBadgeUpdates } from "@/background/badge";
 import { createCommandHandler } from "@/background/commands";
 import { createConnections } from "@/background/connections";
@@ -7,6 +7,7 @@ import type { BackgroundContext } from "@/background/context";
 import { createContextMenuClickHandler, keepContextMenusInSync } from "@/background/context-menus";
 import { createDownloadCapturer } from "@/background/download-capture";
 import { createDownloadInterceptor } from "@/background/download-interceptors";
+import { browser } from "@/platform/browser";
 import { createOptionsStore } from "@/services/options-store";
 
 const store = createOptionsStore();

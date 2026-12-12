@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import browser from "webextension-polyfill";
 import { ExtensionOptions } from "@/domain/extension-options";
 import { Server } from "@/domain/server";
 import Theme from "@/domain/theme";
+import { browser } from "@/platform/browser";
 import { CaptureServerMissingError, createOptionsStore, loadOptions, type OptionsStore, saveOptions } from "@/services/options-store";
+import { mockedAsync } from "../mocked-async";
 
 const createMockServer = (overrides?: Partial<Server>): Server =>
   Server.create({
@@ -16,7 +17,7 @@ const createMockServer = (overrides?: Partial<Server>): Server =>
 function fakeSyncStorage(initial?: ExtensionOptions) {
   let stored: Record<string, unknown> = initial ? { options: ExtensionOptions.serialize(initial) } : {};
   const listeners: ((changes: Record<string, unknown>, areaName: string) => void)[] = [];
-  vi.mocked(browser.storage.sync.get).mockImplementation(async () => ({ ...stored }));
+  mockedAsync(browser.storage.sync.get).mockImplementation(async () => ({ ...stored }));
   vi.mocked(browser.storage.sync.set).mockImplementation(async (items: Record<string, unknown>) => {
     stored = { ...stored, ...items };
     for (const listener of listeners) listener({ options: { newValue: items.options } }, "sync");
@@ -40,7 +41,7 @@ describe("options store", () => {
   });
 
   afterEach(() => {
-    vi.mocked(browser.storage.sync.get).mockReset().mockResolvedValue({});
+    mockedAsync(browser.storage.sync.get).mockReset().mockResolvedValue({});
     vi.mocked(browser.storage.sync.set).mockReset().mockResolvedValue(undefined);
     vi.mocked(browser.storage.onChanged.addListener).mockReset();
   });
@@ -65,7 +66,7 @@ describe("options store", () => {
     const managedUuid = "0b6a1f9e-3c2d-4e5f-8a9b-1c2d3e4f5a6b";
 
     it("should override stored options with managed ones and convert servers list", async () => {
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({
         options: ExtensionOptions.serialize(ExtensionOptions.create({ captureDownloads: false, notifyErrorOccurs: true })),
       });
       (browser.storage as any).managed = {
@@ -101,7 +102,7 @@ describe("options store", () => {
         notifyErrorOccurs: false,
         theme: Theme.Dark,
       });
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({ options: ExtensionOptions.serialize(storedOptions) });
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({ options: ExtensionOptions.serialize(storedOptions) });
       (browser.storage as any).managed = { get: vi.fn().mockResolvedValue({ captureDownloads: true }) };
 
       const options = await loadOptions();
@@ -111,7 +112,7 @@ describe("options store", () => {
 
     it("should silently ignore managed storage when no policy is configured", async () => {
       const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({});
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({});
       (browser.storage as any).managed = { get: vi.fn().mockRejectedValue(new Error("Managed storage manifest not found")) };
 
       const options = await loadOptions();
@@ -122,7 +123,7 @@ describe("options store", () => {
 
     it("should silently ignore managed storage when the API is unavailable", async () => {
       const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({});
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({});
 
       const options = await loadOptions();
 
@@ -142,7 +143,7 @@ describe("options store", () => {
       ],
     ])("should ignore managed storage and log an error when %s", async (_, servers) => {
       const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({});
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({});
       (browser.storage as any).managed = { get: vi.fn().mockResolvedValue({ servers }) };
 
       const options = await loadOptions();
@@ -158,7 +159,7 @@ describe("options store", () => {
       const storedOptions = ExtensionOptions.create({ servers: { "server-id": server }, captureServer: "server-id", captureDownloads: true });
       const serialized = ExtensionOptions.serialize(storedOptions);
 
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({
         options: serialized,
       });
 
@@ -170,7 +171,7 @@ describe("options store", () => {
     });
 
     it("should return default options when storage is empty", async () => {
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({});
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({});
 
       const options = await loadOptions();
 
@@ -181,7 +182,7 @@ describe("options store", () => {
     });
 
     it("should return default options when options field is missing", async () => {
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({
         otherField: "value",
       });
 
@@ -192,7 +193,7 @@ describe("options store", () => {
 
     it("should return default options and log the error when stored options are corrupted", async () => {
       const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({
         options: "not valid json{",
       });
 
@@ -220,7 +221,7 @@ describe("options store", () => {
       });
       const serialized = ExtensionOptions.serialize(storedOptions);
 
-      vi.mocked(browser.storage.sync.get).mockResolvedValueOnce({
+      mockedAsync(browser.storage.sync.get).mockResolvedValueOnce({
         options: serialized,
       });
 
@@ -258,7 +259,7 @@ describe("options store", () => {
 
     it("should wait for the options to be loaded before resolving ready", async () => {
       let resolveStorage: (value: Record<string, unknown>) => void = () => {};
-      vi.mocked(browser.storage.sync.get).mockReturnValueOnce(new Promise((resolve) => (resolveStorage = resolve)));
+      mockedAsync(browser.storage.sync.get).mockReturnValueOnce(new Promise((resolve) => (resolveStorage = resolve)));
       store = createOptionsStore();
       const onReady = vi.fn();
 
@@ -273,7 +274,7 @@ describe("options store", () => {
 
     it("should keep the defaults and log the error when storage cannot be read", async () => {
       const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-      vi.mocked(browser.storage.sync.get).mockRejectedValueOnce(new Error("storage error"));
+      mockedAsync(browser.storage.sync.get).mockRejectedValueOnce(new Error("storage error"));
 
       store = createOptionsStore();
 

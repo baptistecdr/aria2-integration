@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import browser from "webextension-polyfill";
 import { createDownloadInterceptor } from "@/background/download-interceptors";
+import { browser } from "@/platform/browser";
 import { isChromium } from "@/platform/browser-info";
 
 vi.mock("@/platform/browser-info", () => ({

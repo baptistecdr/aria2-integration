@@ -1,6 +1,6 @@
-import browser, { type Storage } from "webextension-polyfill";
+import { browser, type StorageChange } from "@/platform/browser";
 
-export type StorageChanges = Record<string, Storage.StorageChange>;
+export type StorageChanges = Record<string, StorageChange>;
 
 export async function readSyncStorage(): Promise<Record<string, unknown>> {
   return browser.storage.sync.get(null);

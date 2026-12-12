@@ -1,6 +1,6 @@
-import browser from "webextension-polyfill";
 import type { BackgroundContext } from "@/background/context";
 import { ExtensionOptions } from "@/domain/extension-options";
+import { browser } from "@/platform/browser";
 import i18n from "@/platform/i18n";
 import { showNotification } from "@/platform/notifications";
 import { CaptureServerMissingError } from "@/services/options-store";

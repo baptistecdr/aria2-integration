@@ -1,7 +1,7 @@
-import browser, { type Notifications } from "webextension-polyfill";
+import { browser, type NotificationOptions } from "@/platform/browser";
 
 export async function showNotification(message: string) {
-  const options: Notifications.CreateNotificationOptions = {
+  const options: NotificationOptions = {
     type: "basic",
     title: "Aria2",
     iconUrl: "../icons/icon-browser-80.png",

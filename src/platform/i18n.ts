@@ -1,4 +1,4 @@
-import browser from "webextension-polyfill";
+import { browser } from "@/platform/browser";
 
 // The names of the messages in public/_locales/*/messages.json: a typo in a message name fails the type check.
 export type MessageKey = keyof typeof import("../../public/_locales/en/messages.json");

@@ -16,7 +16,7 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "ES2023",
-    "types": ["bootstrap", "luxon", "node", "react", "react-dom", "vitest/globals", "webextension-polyfill"]
+    "types": ["bootstrap", "luxon", "node", "react", "react-dom", "vitest/globals", "chrome"]
   },
   "include": ["src", "test", "e2e", "playwright.config.ts"]
 }
