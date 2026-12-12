@@ -60,7 +60,7 @@
                   }
                 ],
                 "paths": {
-                  "webextension-polyfill": "Only platform/ and background/ use the WebExtension APIs: go through a platform/ module.",
+                  "@/platform/browser": "Only platform/ and background/ use the WebExtension APIs: go through a platform/ module.",
                   "react": "React is only used by the pages (popup/, options/ and shared/ui/).",
                   "react-bootstrap": "React is only used by the pages (popup/, options/ and shared/ui/).",
                   "react-dom": "React is only used by the pages (popup/, options/ and shared/ui/)."
@@ -111,7 +111,7 @@
                   }
                 ],
                 "paths": {
-                  "webextension-polyfill": "Only platform/ and background/ use the WebExtension APIs: go through a platform/ module.",
+                  "@/platform/browser": "Only platform/ and background/ use the WebExtension APIs: go through a platform/ module.",
                   "react": "React is only used by the pages (popup/, options/ and shared/ui/).",
                   "react-bootstrap": "React is only used by the pages (popup/, options/ and shared/ui/).",
                   "react-dom": "React is only used by the pages (popup/, options/ and shared/ui/)."
@@ -137,7 +137,7 @@
                   }
                 ],
                 "paths": {
-                  "webextension-polyfill": "Only platform/ and background/ use the WebExtension APIs: go through a platform/ module."
+                  "@/platform/browser": "Only platform/ and background/ use the WebExtension APIs: go through a platform/ module."
                 }
               }
             }
@@ -185,7 +185,7 @@
                   }
                 ],
                 "paths": {
-                  "webextension-polyfill": "Only platform/ and background/ use the WebExtension APIs: go through a platform/ module."
+                  "@/platform/browser": "Only platform/ and background/ use the WebExtension APIs: go through a platform/ module."
                 }
               }
             }
@@ -208,7 +208,7 @@
                   }
                 ],
                 "paths": {
-                  "webextension-polyfill": "Only platform/ and background/ use the WebExtension APIs: go through a platform/ module."
+                  "@/platform/browser": "Only platform/ and background/ use the WebExtension APIs: go through a platform/ module."
                 }
               }
             }

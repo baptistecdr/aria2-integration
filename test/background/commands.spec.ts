@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import browser from "webextension-polyfill";
 import { createCommandHandler, OPEN_POPUP_COMMAND, TOGGLE_CAPTURE_DOWNLOADS_COMMAND } from "@/background/commands";
 import type { Connections } from "@/background/connections";
 import { Server } from "@/domain/server";
+import { browser } from "@/platform/browser";
 import { showNotification } from "@/platform/notifications";
 import { fakeOptionsStore } from "../helpers/fake-options-store";
 

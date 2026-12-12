@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import browser, { type Cookies } from "webextension-polyfill";
+import { browser } from "@/platform/browser";
 import { isFirefox } from "@/platform/browser-info";
 import { formatCookies, getCookies } from "@/platform/cookies";
+import { mockedAsync } from "../mocked-async";
 
 vi.mock("@/platform/browser-info", () => ({
   isChromium: vi.fn(),
@@ -9,10 +10,9 @@ vi.mock("@/platform/browser-info", () => ({
 }));
 
 describe("Cookies", () => {
-  function createCookie(name: string, value: string): Cookies.Cookie {
+  function createCookie(name: string, value: string): chrome.cookies.Cookie {
     return {
       domain: "domain",
-      firstPartyDomain: "firstPartyDomain",
       hostOnly: false,
       httpOnly: false,
       path: "path",
@@ -37,7 +37,7 @@ describe("Cookies", () => {
     const url = "https://example.com/file.zip";
 
     beforeEach(() => {
-      vi.mocked(browser.cookies.getAll)
+      mockedAsync(browser.cookies.getAll)
         .mockReset()
         .mockResolvedValue([createCookie("name1", "value1")]);
     });
@@ -56,7 +56,7 @@ describe("Cookies", () => {
 
       await getCookies(url);
 
-      const details = vi.mocked(browser.cookies.getAll).mock.calls[0][0];
+      const details = mockedAsync(browser.cookies.getAll).mock.calls[0][0];
       expect(details).toEqual({ url, storeId: undefined });
       expect(details).not.toHaveProperty("firstPartyDomain");
     });

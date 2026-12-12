@@ -1,7 +1,7 @@
-import browser from "webextension-polyfill";
 import type { BackgroundContext } from "@/background/context";
 import { type DownloadCandidate, shouldCaptureDownload } from "@/domain/capture-rules";
 import { basename, dirname } from "@/domain/paths";
+import { browser } from "@/platform/browser";
 import { getCookies } from "@/platform/cookies";
 import i18n from "@/platform/i18n";
 import { findCurrentTab } from "@/platform/tabs";

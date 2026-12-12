@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Downloads } from "webextension-polyfill";
 import { isChromium } from "@/platform/browser-info";
 import { captureUrl } from "@/services/capture";
 import browser from "../setupTests";
@@ -35,7 +34,7 @@ function registered(event: { addListener: unknown }): Listener {
   return vi.mocked(event.addListener as (listener: Listener) => void).mock.calls.at(-1)?.[0] as Listener;
 }
 
-const downloadItem = () => ({ id: 1, filename: "/downloads/file.bin", url: "https://example.com/file.bin", totalBytes: 1024 }) as Downloads.DownloadItem;
+const downloadItem = () => ({ id: 1, filename: "/downloads/file.bin", url: "https://example.com/file.bin", totalBytes: 1024 }) as chrome.downloads.DownloadItem;
 
 describe("Background script", () => {
   let resolveStorage: (value: Record<string, unknown>) => void;

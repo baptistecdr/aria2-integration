@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import browser from "webextension-polyfill";
+import { browser } from "@/platform/browser";
 import { findCurrentTab } from "@/platform/tabs";
+import { mockedAsync } from "../mocked-async";
 
 describe("findCurrentTab", () => {
   beforeEach(() => {
@@ -17,7 +18,7 @@ describe("findCurrentTab", () => {
       pinned: false,
     };
 
-    vi.mocked(browser.tabs.query).mockResolvedValueOnce([mockTab] as any);
+    mockedAsync(browser.tabs.query).mockResolvedValueOnce([mockTab] as any);
 
     const tab = await findCurrentTab();
 
@@ -29,7 +30,7 @@ describe("findCurrentTab", () => {
   });
 
   it("should return undefined when no tabs are found", async () => {
-    vi.mocked(browser.tabs.query).mockResolvedValueOnce([]);
+    mockedAsync(browser.tabs.query).mockResolvedValueOnce([]);
 
     const tab = await findCurrentTab();
 
@@ -40,7 +41,7 @@ describe("findCurrentTab", () => {
     const mockTab1 = { id: 1, url: "https://example.com", active: true };
     const mockTab2 = { id: 2, url: "https://example2.com", active: true };
 
-    vi.mocked(browser.tabs.query).mockResolvedValueOnce([mockTab1, mockTab2] as any);
+    mockedAsync(browser.tabs.query).mockResolvedValueOnce([mockTab1, mockTab2] as any);
 
     const tab = await findCurrentTab();
 
@@ -49,7 +50,7 @@ describe("findCurrentTab", () => {
 
   it("should propagate browser API errors", async () => {
     const error = new Error("Browser API error");
-    vi.mocked(browser.tabs.query).mockRejectedValueOnce(error);
+    mockedAsync(browser.tabs.query).mockRejectedValueOnce(error);
 
     await expect(findCurrentTab()).rejects.toThrow("Browser API error");
   });

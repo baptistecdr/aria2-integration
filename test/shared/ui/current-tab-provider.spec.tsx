@@ -1,7 +1,8 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import browser from "webextension-polyfill";
+import { browser } from "@/platform/browser";
 import { CurrentTabProvider, useCurrentTab } from "@/shared/ui/current-tab-provider";
+import { mockedAsync } from "../../mocked-async";
 
 const TabPresence = () => {
   const currentTab = useCurrentTab();
@@ -51,7 +52,7 @@ describe("current-tab-provider", () => {
 
   describe("CurrentTabProvider", () => {
     it("should provide undefined tab initially", () => {
-      vi.mocked(browser.tabs.query).mockResolvedValueOnce([]);
+      mockedAsync(browser.tabs.query).mockResolvedValueOnce([]);
 
       render(
         <CurrentTabProvider>
@@ -70,7 +71,7 @@ describe("current-tab-provider", () => {
         active: true,
       };
 
-      vi.mocked(browser.tabs.query).mockResolvedValueOnce([mockTab] as any);
+      mockedAsync(browser.tabs.query).mockResolvedValueOnce([mockTab] as any);
 
       render(
         <CurrentTabProvider>
@@ -85,7 +86,7 @@ describe("current-tab-provider", () => {
     });
 
     it("should handle case when no tabs are available", async () => {
-      vi.mocked(browser.tabs.query).mockResolvedValueOnce([]);
+      mockedAsync(browser.tabs.query).mockResolvedValueOnce([]);
 
       render(
         <CurrentTabProvider>
@@ -119,7 +120,7 @@ describe("current-tab-provider", () => {
         windowId: 1,
       };
 
-      vi.mocked(browser.tabs.query).mockResolvedValueOnce([mockTab] as any);
+      mockedAsync(browser.tabs.query).mockResolvedValueOnce([mockTab] as any);
 
       render(
         <CurrentTabProvider>
@@ -140,7 +141,7 @@ describe("current-tab-provider", () => {
         active: true,
       };
 
-      vi.mocked(browser.tabs.query).mockResolvedValueOnce([mockTab] as any);
+      mockedAsync(browser.tabs.query).mockResolvedValueOnce([mockTab] as any);
 
       render(
         <CurrentTabProvider>
@@ -163,7 +164,7 @@ describe("current-tab-provider", () => {
         incognito: true,
       };
 
-      vi.mocked(browser.tabs.query).mockResolvedValueOnce([mockTab] as any);
+      mockedAsync(browser.tabs.query).mockResolvedValueOnce([mockTab] as any);
 
       render(
         <CurrentTabProvider>

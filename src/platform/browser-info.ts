@@ -1,11 +1,11 @@
-import browser from "webextension-polyfill";
+import { browser } from "@/platform/browser";
 
 export function isFirefox() {
   return !isChromium();
 }
 
 export function isChromium() {
-  // @ts-expect-error Only available on Chromium
+  // Only Chromium has onDeterminingFilename.
   return browser.downloads.onDeterminingFilename !== undefined;
 }
 

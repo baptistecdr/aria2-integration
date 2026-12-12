@@ -1,7 +1,7 @@
-import browser, { type Alarms } from "webextension-polyfill";
 import type { BackgroundContext } from "@/background/context";
 import type { GlobalStat } from "@/domain/global-stat";
 import type { Server } from "@/domain/server";
+import { browser } from "@/platform/browser";
 import { findCurrentTab } from "@/platform/tabs";
 import type { Aria2Client } from "@/services/aria2-client";
 
@@ -24,7 +24,7 @@ async function purgeDownloadsWhenInIncognitoMode(server: Server, aria2: Aria2Cli
 
 // Shows the number of active downloads of every server in the badge.
 export function createBadgeUpdater({ store, connections }: BackgroundContext) {
-  return async (alarm: Alarms.Alarm) => {
+  return async (alarm: chrome.alarms.Alarm) => {
     if (alarm.name !== ALARM_NAME) {
       return;
     }

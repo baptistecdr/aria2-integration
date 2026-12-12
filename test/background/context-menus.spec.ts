@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import browser, { type Menus, type Tabs } from "webextension-polyfill";
 import type { Connections } from "@/background/connections";
 import {
   CONTEXT_MENUS_PARENT_ID,
@@ -10,6 +9,7 @@ import {
 } from "@/background/context-menus";
 import { ExtensionOptions } from "@/domain/extension-options";
 import { Server } from "@/domain/server";
+import { browser } from "@/platform/browser";
 import { getCookies } from "@/platform/cookies";
 import { showNotification } from "@/platform/notifications";
 import type { Aria2Client } from "@/services/aria2-client";
@@ -93,10 +93,9 @@ describe("Context Menus", () => {
 
 describe("Selected URLs", () => {
   it("should return the link URL if filled", () => {
-    const onClickData: Menus.OnClickData = {
+    const onClickData: chrome.contextMenus.OnClickData = {
       editable: false,
       menuItemId: 0,
-      modifiers: [],
       linkUrl: "linkUrl",
       selectionText: "selectionText",
     };
@@ -106,10 +105,9 @@ describe("Selected URLs", () => {
     expect(selectedUrls).toEqual(["linkUrl"]);
   });
   it("should parse the selection text if link URL is not provided", () => {
-    const onClickData: Menus.OnClickData = {
+    const onClickData: chrome.contextMenus.OnClickData = {
       editable: false,
       menuItemId: 0,
-      modifiers: [],
       selectionText: "selectionText1\n\nselectionText2 selectionText3",
     };
 
@@ -119,10 +117,9 @@ describe("Selected URLs", () => {
   });
 
   it("should return empty array if link URL and selection text is not provided", () => {
-    const onClickData: Menus.OnClickData = {
+    const onClickData: chrome.contextMenus.OnClickData = {
       editable: false,
       menuItemId: 0,
-      modifiers: [],
     };
 
     const selectedUrls = getSelectedUrls(onClickData);
@@ -153,8 +150,8 @@ describe("Context menu click", () => {
   const server = Server.create({ uuid: "server1", name: "aria2" });
   const aria2 = { call: vi.fn(), multicall: vi.fn() } as unknown as Aria2Client;
   const connections: Connections = { get: (id) => (id === "server1" ? aria2 : undefined), all: () => [[server, aria2]] };
-  const tab = { url: "https://example.com/page", incognito: true, cookieStoreId: "store-1" } as Tabs.Tab;
-  const click = (info: Partial<Menus.OnClickData>) => ({ editable: false, modifiers: [], menuItemId: "server1", ...info }) as Menus.OnClickData;
+  const tab = { url: "https://example.com/page", incognito: true, cookieStoreId: "store-1" } as chrome.tabs.Tab;
+  const click = (info: Partial<chrome.contextMenus.OnClickData>) => ({ editable: false, menuItemId: "server1", ...info }) as chrome.contextMenus.OnClickData;
 
   beforeEach(() => {
     vi.clearAllMocks();
