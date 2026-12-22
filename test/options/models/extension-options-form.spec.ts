@@ -43,6 +43,7 @@ describe("extension options form", () => {
       useCompleteFilePath: true,
       notifyUrlIsAdded: false,
       notifyFileIsAdded: false,
+      notifyDownloadIsFinished: true,
       notifyErrorOccurs: false,
       theme: Theme.Dark,
     });

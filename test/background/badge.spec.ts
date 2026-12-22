@@ -4,9 +4,14 @@ import type { Connections } from "@/background/connections";
 import { Server } from "@/domain/server";
 import { ServerIncognitoModeOptions } from "@/domain/server-incognito-mode-options";
 import { type Alarm, browser, type Tab } from "@/platform/browser";
+import { showNotification } from "@/platform/notifications";
 import { findCurrentTab } from "@/platform/tabs";
 import { type Aria2Client, createAria2Client } from "@/services/aria2-client";
 import { fakeOptionsStore } from "../helpers/fake-options-store";
+
+vi.mock("@/platform/notifications", () => ({
+  showNotification: vi.fn(),
+}));
 
 vi.mock("@/platform/tabs", () => ({
   findCurrentTab: vi.fn(),
@@ -89,5 +94,24 @@ describe("Badge", () => {
     } else {
       expect(aria2.rpc.call).not.toHaveBeenCalledWith("aria2.purgeDownloadResult");
     }
+  });
+
+  it("notifies about the finished downloads before purging them", async () => {
+    vi.mocked(findCurrentTab).mockResolvedValue({ incognito: true } as Tab);
+    const server = Server.create({ incognitoModeOptions: ServerIncognitoModeOptions.create({ automaticallyPurgeDownloads: true }) });
+    const aria2 = fakeAria2(async () => globalStat(0, 1));
+    const { uuid, secure, host, port, path } = server;
+    browser.storage.session.get = vi.fn().mockResolvedValue({
+      [`finished-downloads-${uuid}`]: { endpoint: JSON.stringify([secure, host, port, path]), gids: [] },
+    });
+    aria2.getDownloadStates = vi.fn().mockResolvedValue([{ gid: "1", finished: true }]);
+    aria2.getTask = vi.fn().mockResolvedValue({ files: [{ path: "/downloads/file.bin", uris: [] }] });
+    aria2.purgeDownloadResult = vi.fn().mockResolvedValue("OK");
+
+    await createBadgeUpdater({ store: fakeOptionsStore({ notifyDownloadIsFinished: true }), connections: connectionsOf([server, aria2]) })(alarm);
+
+    expect(showNotification).toHaveBeenCalledOnce();
+    expect(aria2.purgeDownloadResult).toHaveBeenCalledOnce();
+    expect(vi.mocked(aria2.getTask).mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(aria2.purgeDownloadResult).mock.invocationCallOrder[0]);
   });
 });

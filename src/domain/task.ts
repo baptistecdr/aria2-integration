@@ -67,3 +67,27 @@ export const Task = {
   // Whether aria2 keeps the task only as a result: complete, failed or removed.
   isStopped: (task: Task) => Task.isComplete(task) || Task.isError(task) || Task.isRemoved(task),
 };
+
+const DownloadStateSchema = z.object({
+  gid: z.string(),
+  status: z.enum(TaskStatus),
+  // "true" once a torrent has all its files and only uploads them. Only set for torrents.
+  seeder: z.optional(z.string()),
+  // The downloads started from the content of this one, e.g. the files of a magnet link once its metadata is downloaded.
+  followedBy: z.optional(z.array(z.string())),
+});
+
+export interface DownloadState {
+  gid: string;
+  // Whether the files are downloaded. A torrent being seeded is finished, although aria2 still says it is active. A
+  // download that only gave the metadata of others is not: these others are the ones the user waits for.
+  finished: boolean;
+}
+
+export const DownloadState = {
+  parse(data: unknown): DownloadState {
+    const { gid, status, seeder, followedBy } = DownloadStateSchema.parse(data);
+    const downloaded = status === TaskStatus.Complete || (status === TaskStatus.Active && seeder === "true");
+    return { gid, finished: downloaded && !followedBy?.length };
+  },
+};

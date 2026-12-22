@@ -60,6 +60,7 @@ function ExtensionOptionsForm({ options, managedOptions, alertProps, onCloseAler
   const excludedFileTypesDescriptionId = useId();
   const notifyUrlIsAddedId = useId();
   const notifyFileIsAddedId = useId();
+  const notifyDownloadIsFinishedId = useId();
   const notifyErrorOccursId = useId();
   const themeLightId = useId();
   const themeDarkId = useId();
@@ -263,6 +264,15 @@ function ExtensionOptionsForm({ options, managedOptions, alertProps, onCloseAler
           aria-label={i18n("extensionOptionsNotifyFileIsAdded")}
         />
         <ManagedHint managed={isManaged("notifyFileIsAdded")} />
+        <Form.Check
+          id={notifyDownloadIsFinishedId}
+          checked={values.notifyDownloadIsFinished}
+          disabled={isManaged("notifyDownloadIsFinished")}
+          onChange={(e) => set("notifyDownloadIsFinished", e.target.checked)}
+          label={i18n("extensionOptionsNotifyDownloadIsFinished")}
+          aria-label={i18n("extensionOptionsNotifyDownloadIsFinished")}
+        />
+        <ManagedHint managed={isManaged("notifyDownloadIsFinished")} />
         <Form.Check
           id={notifyErrorOccursId}
           checked={values.notifyErrorOccurs}

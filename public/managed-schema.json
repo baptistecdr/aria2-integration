@@ -27,6 +27,7 @@
     "useCompleteFilePath": { "type": "boolean" },
     "notifyUrlIsAdded": { "type": "boolean" },
     "notifyFileIsAdded": { "type": "boolean" },
+    "notifyDownloadIsFinished": { "type": "boolean" },
     "notifyErrorOccurs": { "type": "boolean" },
     "theme": { "type": "string", "enum": ["auto", "light", "dark"] }
   }

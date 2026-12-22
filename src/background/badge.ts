@@ -1,4 +1,5 @@
 import type { BackgroundContext } from "@/background/context";
+import { createFinishedDownloadsNotifier } from "@/background/finished-downloads";
 import type { GlobalStat } from "@/domain/global-stat";
 import type { Server } from "@/domain/server";
 import { type Alarm, browser } from "@/platform/browser";
@@ -22,8 +23,9 @@ async function purgeDownloadsWhenInIncognitoMode(server: Server, aria2: Aria2Cli
   }
 }
 
-// Shows the number of active downloads of every server in the badge.
+// Shows the number of active downloads of every server in the badge, and notifies about the finished ones.
 export function createBadgeUpdater({ store, connections }: BackgroundContext) {
+  const notifyFinishedDownloads = createFinishedDownloadsNotifier(store);
   return async (alarm: Alarm) => {
     if (alarm.name !== ALARM_NAME) {
       return;
@@ -33,6 +35,8 @@ export function createBadgeUpdater({ store, connections }: BackgroundContext) {
       connections.all().map(async ([server, aria2]) => {
         try {
           const globalStat = await aria2.getGlobalStat();
+          // Before the purge: aria2 forgets the finished downloads.
+          await notifyFinishedDownloads(server, aria2);
           await purgeDownloadsWhenInIncognitoMode(server, aria2, globalStat);
           return globalStat.numActive;
         } catch {

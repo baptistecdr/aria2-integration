@@ -17,6 +17,7 @@ export interface ExtensionOptionsFormValues {
   useCompleteFilePath: boolean;
   notifyUrlIsAdded: boolean;
   notifyFileIsAdded: boolean;
+  notifyDownloadIsFinished: boolean;
   notifyErrorOccurs: boolean;
   theme: Theme;
 }
@@ -45,6 +46,7 @@ export function toExtensionOptionsFormValues(options: ExtensionOptions): Extensi
     useCompleteFilePath: options.useCompleteFilePath,
     notifyUrlIsAdded: options.notifyUrlIsAdded,
     notifyFileIsAdded: options.notifyFileIsAdded,
+    notifyDownloadIsFinished: options.notifyDownloadIsFinished,
     notifyErrorOccurs: options.notifyErrorOccurs,
     theme: options.theme,
   };
@@ -63,6 +65,7 @@ export function applyExtensionOptionsFormValues(options: ExtensionOptions, value
     useCompleteFilePath: values.useCompleteFilePath,
     notifyUrlIsAdded: values.notifyUrlIsAdded,
     notifyFileIsAdded: values.notifyFileIsAdded,
+    notifyDownloadIsFinished: values.notifyDownloadIsFinished,
     notifyErrorOccurs: values.notifyErrorOccurs,
     theme: values.theme,
   });

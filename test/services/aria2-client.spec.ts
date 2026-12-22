@@ -69,4 +69,39 @@ describe("Aria2Client", () => {
 
     expect(tasks.map((task) => task.gid)).toEqual(["1"]);
   });
+
+  it("gets one task", async () => {
+    rpc.call.mockResolvedValue(rawTask("1", "complete"));
+
+    await expect(client.getTask("1")).resolves.toMatchObject({ gid: "1", totalLength: 100 });
+    expect(rpc.call).toHaveBeenCalledWith("aria2.tellStatus", "1");
+  });
+
+  it("tells which downloads are finished", async () => {
+    rpc.multicall.mockResolvedValue([
+      [
+        { gid: "downloading", status: "active" },
+        { gid: "leeching", status: "active", seeder: "false" },
+        { gid: "seeding", status: "active", seeder: "true" },
+      ],
+      [{ gid: "paused", status: "paused" }],
+      [
+        { gid: "complete", status: "complete" },
+        { gid: "metadata", status: "complete", followedBy: ["leeching"] },
+        { gid: "failed", status: "error" },
+        { gid: "removed", status: "removed" },
+      ],
+    ]);
+
+    const states = await client.getDownloadStates();
+
+    expect(states).toHaveLength(8);
+    expect(states.filter(({ finished }) => finished).map(({ gid }) => gid)).toEqual(["seeding", "complete"]);
+  });
+
+  it("fails when aria2 can't list some downloads", async () => {
+    rpc.multicall.mockResolvedValue([[], { code: 1, message: "error" }, []]);
+
+    await expect(client.getDownloadStates()).rejects.toThrow("aria2 could not list its downloads");
+  });
 });

@@ -10,6 +10,19 @@ export async function writeSyncStorage(items: Record<string, unknown>): Promise<
   await browser.storage.sync.set(items);
 }
 
+// Kept until the browser closes, even when the background script is stopped.
+export async function readSessionStorage(key: string): Promise<unknown> {
+  return (await browser.storage.session.get(key))[key];
+}
+
+export async function writeSessionStorage(key: string, value: unknown): Promise<void> {
+  await browser.storage.session.set({ [key]: value });
+}
+
+export async function removeSessionStorage(key: string): Promise<void> {
+  await browser.storage.session.remove(key);
+}
+
 // Returns undefined when no policy is configured or when the browser does not support managed storage.
 export async function readManagedStorage(): Promise<Record<string, unknown> | undefined> {
   try {

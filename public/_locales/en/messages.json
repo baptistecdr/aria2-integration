@@ -152,6 +152,9 @@
   "extensionOptionsNotifyFileIsAdded": {
     "message": "Notify when a file is added"
   },
+  "extensionOptionsNotifyDownloadIsFinished": {
+    "message": "Notify when a download is finished"
+  },
   "extensionOptionsNotifyErrorOccurs": {
     "message": "Notify when an error occurs"
   },
@@ -276,6 +279,17 @@
   },
   "taskActionError": {
     "message": "An error occurred while performing the action."
+  },
+  "downloadFinished": {
+    "message": "$FILE$ has finished downloading on $SERVER$.",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      },
+      "server": {
+        "content": "$2"
+      }
+    }
   },
   "toggleCaptureDownloadsEnabled": {
     "message": "Enabling capture downloads to $SERVER$.",
