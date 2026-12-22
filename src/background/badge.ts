@@ -14,18 +14,23 @@ export function scheduleBadgeUpdates() {
   browser.alarms.create(ALARM_NAME, { periodInMinutes: ALARM_INTERVAL_SECONDS / 60 });
 }
 
-async function purgeDownloadsWhenInIncognitoMode(server: Server, aria2: Aria2Client, globalStat: GlobalStat) {
+// Only forgets the given downloads, or every stopped one when none are given.
+async function purgeDownloadsWhenInIncognitoMode(server: Server, aria2: Aria2Client, globalStat: GlobalStat, purgeableGids?: string[]) {
   if (!server.incognitoModeOptions?.automaticallyPurgeDownloads || globalStat.numStopped <= 0) return;
 
   const currentTab = await findCurrentTab();
-  if (currentTab?.incognito) {
+  if (!currentTab?.incognito) return;
+
+  if (purgeableGids) {
+    // A download can already be forgotten, e.g. purged from the popup.
+    await Promise.allSettled(purgeableGids.map((gid) => aria2.removeDownloadResult(gid)));
+  } else {
     await aria2.purgeDownloadResult();
   }
 }
 
 // Shows the number of active downloads of every server in the badge, and notifies about the finished ones.
-export function createBadgeUpdater({ store, connections }: BackgroundContext) {
-  const notifyFinishedDownloads = createFinishedDownloadsNotifier(store);
+export function createBadgeUpdater({ store, connections }: BackgroundContext, notifyFinishedDownloads = createFinishedDownloadsNotifier(store)) {
   return async (alarm: Alarm) => {
     if (alarm.name !== ALARM_NAME) {
       return;
@@ -36,8 +41,8 @@ export function createBadgeUpdater({ store, connections }: BackgroundContext) {
         try {
           const globalStat = await aria2.getGlobalStat();
           // Before the purge: aria2 forgets the finished downloads.
-          await notifyFinishedDownloads(server, aria2);
-          await purgeDownloadsWhenInIncognitoMode(server, aria2, globalStat);
+          const purgeableGids = await notifyFinishedDownloads(server, aria2);
+          await purgeDownloadsWhenInIncognitoMode(server, aria2, globalStat, purgeableGids);
           return globalStat.numActive;
         } catch {
           // An unreachable server must not prevent the others from being counted.

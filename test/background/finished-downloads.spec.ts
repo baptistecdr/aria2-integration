@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createFinishedDownloadsNotifier } from "@/background/finished-downloads";
+import { checkFinishedDownloadsOnOptionsChange, createFinishedDownloadsNotifier, REQUEST_TIMEOUT_MS } from "@/background/finished-downloads";
 import { ExtensionOptions } from "@/domain/extension-options";
 import { Server } from "@/domain/server";
 import type { DownloadState, Task } from "@/domain/task";
@@ -16,8 +16,8 @@ vi.mock("@/platform/notifications", () => ({
   showNotification: vi.fn(),
 }));
 
-const finished = (gid: string): DownloadState => ({ gid, finished: true });
-const unfinished = (gid: string): DownloadState => ({ gid, finished: false });
+const finished = (gid: string): DownloadState => ({ gid, finished: true, stopped: true });
+const unfinished = (gid: string): DownloadState => ({ gid, finished: false, stopped: false });
 
 describe("Finished downloads", () => {
   const server = Server.create({ uuid: "server1", name: "NAS" });
@@ -125,5 +125,51 @@ describe("Finished downloads", () => {
     await Promise.all([notify(server, aria2), notify(server, aria2)]);
 
     expect(showNotification).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ["can't be read", () => Promise.reject(new Error("unexpected answer"))],
+    ["has no name", async () => ({ files: [{ path: "", uris: [] }] }) as unknown as Task],
+  ])("still notifies about every download when one %s", async (_, answer) => {
+    const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const notify = createFinishedDownloadsNotifier(enabled());
+    await check(notify, []);
+
+    getTask.mockImplementationOnce(answer);
+    await check(notify, [finished("a"), finished("b")], [finished("a"), finished("b")]);
+
+    expect(vi.mocked(showNotification).mock.calls).toEqual([["downloadFinished a NAS"], ["downloadFinished b.bin NAS"]]);
+    consoleErrorSpy.mockRestore();
+  });
+
+  it("gives up on a server that never answers, then checks it again", async () => {
+    vi.useFakeTimers();
+    const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const notify = createFinishedDownloadsNotifier(enabled());
+      await check(notify, []);
+
+      getDownloadStates.mockReturnValueOnce(new Promise(() => {}));
+      const stuck = notify(server, aria2);
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+      await expect(stuck).resolves.toEqual([]);
+
+      await check(notify, [finished("a")]);
+      expect(showNotification).toHaveBeenCalledOnce();
+    } finally {
+      consoleErrorSpy.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
+  it("checks every server once the options are loaded and whenever they change", async () => {
+    const store = enabled();
+    const notify = vi.fn().mockResolvedValue([]);
+
+    checkFinishedDownloadsOnOptionsChange({ store, connections: { get: vi.fn(), all: () => [[server, aria2]] } }, notify);
+    await vi.waitFor(() => expect(notify).toHaveBeenCalledExactlyOnceWith(server, aria2));
+
+    await store.update((options) => ExtensionOptions.withOverrides(options, { notifyDownloadIsFinished: false }));
+    expect(notify).toHaveBeenCalledTimes(2);
   });
 });

@@ -97,6 +97,7 @@ describe("Aria2Client", () => {
 
     expect(states).toHaveLength(8);
     expect(states.filter(({ finished }) => finished).map(({ gid }) => gid)).toEqual(["seeding", "complete"]);
+    expect(states.filter(({ stopped }) => stopped).map(({ gid }) => gid)).toEqual(["complete", "metadata", "failed", "removed"]);
   });
 
   it("fails when aria2 can't list some downloads", async () => {

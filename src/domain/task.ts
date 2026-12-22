@@ -82,12 +82,15 @@ export interface DownloadState {
   // Whether the files are downloaded. A torrent being seeded is finished, although aria2 still says it is active. A
   // download that only gave the metadata of others is not: these others are the ones the user waits for.
   finished: boolean;
+  // Whether aria2 keeps the download only as a result: complete, failed or removed.
+  stopped: boolean;
 }
 
 export const DownloadState = {
   parse(data: unknown): DownloadState {
     const { gid, status, seeder, followedBy } = DownloadStateSchema.parse(data);
     const downloaded = status === TaskStatus.Complete || (status === TaskStatus.Active && seeder === "true");
-    return { gid, finished: downloaded && !followedBy?.length };
+    const stopped = status === TaskStatus.Complete || status === TaskStatus.Error || status === TaskStatus.Removed;
+    return { gid, finished: downloaded && !followedBy?.length, stopped };
   },
 };
