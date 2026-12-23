@@ -56,3 +56,20 @@ test("shows the number of active downloads in the badge", async ({ extension, ar
   await aria2.call("aria2.forcePauseAll");
   await expect.poll(() => extension.serviceWorker.evaluate(() => chrome.action.getBadgeText({})), { timeout: 15_000 }).toBe("");
 });
+
+test("notifies when a download is finished", async ({ extension, aria2, fileServer }) => {
+  const knownGids = () =>
+    extension.serviceWorker.evaluate(async (key) => (await chrome.storage.session.get(key))[key]?.gids, `finished-downloads-${SERVER_UUID}`);
+  const notifications = () => extension.serviceWorker.evaluate(async () => Object.keys(await chrome.notifications.getAll()).length);
+  const before = await aria2.call("aria2.addUri", [fileServer.url("/files/before.bin")]);
+  await expect.poll(async () => (await aria2.call("aria2.tellStatus", before)).status).toBe("complete");
+  await extension.setOptions({ servers: { [SERVER_UUID]: aria2.server }, notifyDownloadIsFinished: true });
+  // The downloads finished before the option was enabled are not notified.
+  await expect.poll(knownGids, { timeout: 15_000 }).toEqual([before]);
+  expect(await notifications()).toBe(0);
+
+  const after = await aria2.call("aria2.addUri", [fileServer.url("/files/after.bin")]);
+
+  await expect.poll(knownGids, { timeout: 15_000 }).toEqual([before, after]);
+  await expect.poll(notifications).toBe(1);
+});

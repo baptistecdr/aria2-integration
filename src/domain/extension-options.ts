@@ -13,6 +13,7 @@ const ExtensionOptionsSchema = z.object({
   useCompleteFilePath: z._default(z.boolean(), false),
   notifyUrlIsAdded: z._default(z.boolean(), true),
   notifyFileIsAdded: z._default(z.boolean(), true),
+  notifyDownloadIsFinished: z._default(z.boolean(), false),
   notifyErrorOccurs: z._default(z.boolean(), true),
   theme: z._default(z.enum(Theme), Theme.Auto),
 });

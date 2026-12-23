@@ -7,11 +7,13 @@ import type { BackgroundContext } from "@/background/context";
 import { createContextMenuClickHandler, keepContextMenusInSync } from "@/background/context-menus";
 import { createDownloadCapturer } from "@/background/download-capture";
 import { createDownloadInterceptor } from "@/background/download-interceptors";
+import { checkFinishedDownloadsOnOptionsChange, createFinishedDownloadsNotifier } from "@/background/finished-downloads";
 import { browser } from "@/platform/browser";
 import { createOptionsStore } from "@/services/options-store";
 
 const store = createOptionsStore();
 const context: BackgroundContext = { store, connections: createConnections(store) };
+const notifyFinishedDownloads = createFinishedDownloadsNotifier(store);
 
 // Listeners must be registered synchronously, at the top level: the browser may start the background script only to
 // dispatch one of these events (e.g. a download right after a browser restart), and dispatches it right after this
@@ -26,7 +28,8 @@ if (browser.downloads) {
 }
 browser.contextMenus?.onClicked.addListener(createContextMenuClickHandler(context));
 browser.commands?.onCommand.addListener(createCommandHandler(context));
-browser.alarms.onAlarm.addListener(createBadgeUpdater(context));
+browser.alarms.onAlarm.addListener(createBadgeUpdater(context, notifyFinishedDownloads));
 
 scheduleBadgeUpdates();
 keepContextMenusInSync(store);
+checkFinishedDownloadsOnOptionsChange(context, notifyFinishedDownloads);

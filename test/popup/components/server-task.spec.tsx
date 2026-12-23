@@ -21,6 +21,8 @@ const aria2 = {
   purgeDownloadResult: vi.fn().mockResolvedValue("OK"),
   getGlobalStat: vi.fn(),
   getTasks: vi.fn(),
+  getTask: vi.fn(),
+  getDownloadStates: vi.fn(),
 } satisfies Aria2Client;
 
 describe("ServerTask", () => {

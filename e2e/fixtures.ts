@@ -1,6 +1,7 @@
+import { cpSync } from "node:fs";
 import { createServer, type Server as HttpServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
-import { resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import Aria2 from "@baptistecdr/aria2";
 import { type BrowserContext, test as base, chromium, type Page, type Worker } from "@playwright/test";
 import type { ExtensionOptions } from "@/domain/extension-options";
@@ -10,6 +11,17 @@ import type { Server } from "@/domain/server";
 declare const chrome: any;
 
 const EXTENSION_PATH = resolve(import.meta.dirname, "..", "dist");
+
+// Copies the extension with its English messages only. The tests look for English texts, but on macOS Chromium ignores
+// --lang and uses the system language: without the other locales, the extension falls back to its default one, English.
+function copyEnglishExtension(destination: string) {
+  cpSync(EXTENSION_PATH, destination, {
+    recursive: true,
+    filter: (source) => basename(dirname(source)) !== "_locales" || basename(source) === "en",
+  });
+  return destination;
+}
+
 const ARIA2_SECRET = "e2e-secret";
 export const SERVER_UUID = "6f1c7a3e-2b4d-4e8f-9a1b-3c5d7e9f1a2b";
 
@@ -177,13 +189,14 @@ interface Fixtures {
 
 export const test = base.extend<Fixtures>({
   // biome-ignore lint/correctness/noEmptyPattern: Playwright requires an object pattern
-  context: async ({}, use) => {
+  context: async ({}, use, testInfo) => {
+    const extensionPath = copyEnglishExtension(testInfo.outputPath("extension"));
     const context = await chromium.launchPersistentContext("", {
       channel: "chromium",
       locale: "en-US",
       args: [
-        `--disable-extensions-except=${EXTENSION_PATH}`,
-        `--load-extension=${EXTENSION_PATH}`,
+        `--disable-extensions-except=${extensionPath}`,
+        `--load-extension=${extensionPath}`,
         "--lang=en-US",
         `--host-resolver-rules=MAP ${FILE_SERVER_HOST} 127.0.0.1`,
       ],

@@ -54,6 +54,7 @@ describe("ExtensionOptionsTab", () => {
     await user.clear(screen.getByLabelText("extensionOptionsExcludeFileTypes"));
     await user.type(screen.getByLabelText("extensionOptionsExcludeFileTypes"), "zip, rar");
     await user.click(screen.getByLabelText("extensionOptionsNotifyUrlIsAdded"));
+    await user.click(screen.getByLabelText("extensionOptionsNotifyDownloadIsFinished"));
     await user.click(screen.getByRole("button", { name: "serverOptionsSave" }));
 
     const saved: ExtensionOptions = await updateExtensionOptions.mock.results[0].value;
@@ -65,6 +66,7 @@ describe("ExtensionOptionsTab", () => {
       excludedFileTypes: ["zip", "rar"],
       minFileSizeInBytes: 2048,
       notifyUrlIsAdded: false,
+      notifyDownloadIsFinished: true,
     });
     expect(await screen.findByText("serverOptionsSuccess")).toBeInTheDocument();
   });
